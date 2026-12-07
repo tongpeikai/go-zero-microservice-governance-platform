@@ -17,8 +17,8 @@
 | Environment exclusion | .env, logs, PID file ignored | VERIFIED |
 | License | MIT LICENSE copied from upstream go-zero distribution; attribution retained | VERIFIED |
 | NOTICE | No separate NOTICE file exists; LICENSE is the applicable notice | IMPLEMENTED |
-| GitHub CLI/auth | gh executable not found | BLOCKED |
-| Remote repository/push | Not attempted without authenticated GitHub CLI | BLOCKED |
+| GitHub CLI/auth | gh executable not found; HTTPS Git credential flow succeeded | IMPLEMENTED |
+| Remote repository/push | Non-force push to origin/main succeeded | VERIFIED |
 
 ## Dependency
 
@@ -28,6 +28,7 @@ The release module requires github.com/zeromicro/go-zero v1.11.0, matching the l
 
 The release tree contains only example configuration. .env.example has placeholders; no production credentials are included. The PostgreSQL integration URL appears only in test documentation as a redacted example.
 
-## Remaining release blocker
+## Online acceptance
 
-GitHub repository creation and push require an authenticated GitHub client or remote credentials. No token was read or exported, and no force push was attempted.
+Public repository: https://github.com/tongpeikai/go-zero-microservice-governance-platform
+Remote HEAD and local HEAD matched after push. GitHub page exposed README, README_CN.md, LICENSE, docs and internal directories. No go-zero-master path was present.
