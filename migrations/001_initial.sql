@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS tenants (id text PRIMARY KEY, name text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS users (id text PRIMARY KEY, tenant_id text NOT NULL REFERENCES tenants(id), email text NOT NULL, password_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(tenant_id,email));
+CREATE TABLE IF NOT EXISTS roles (id text PRIMARY KEY, tenant_id text NOT NULL REFERENCES tenants(id), name text NOT NULL, UNIQUE(tenant_id,name));
+CREATE TABLE IF NOT EXISTS permissions (id text PRIMARY KEY, name text NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS user_roles (user_id text NOT NULL REFERENCES users(id), role_id text NOT NULL REFERENCES roles(id), PRIMARY KEY(user_id,role_id));
+CREATE TABLE IF NOT EXISTS role_permissions (role_id text NOT NULL REFERENCES roles(id), permission_id text NOT NULL REFERENCES permissions(id), PRIMARY KEY(role_id,permission_id));
+CREATE TABLE IF NOT EXISTS refresh_tokens (id text PRIMARY KEY, user_id text NOT NULL, tenant_id text NOT NULL, token_hash text NOT NULL UNIQUE, expires_at timestamptz NOT NULL, revoked_at timestamptz);
+CREATE TABLE IF NOT EXISTS governance_policies (service text NOT NULL, version bigint NOT NULL, payload jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(service,version));
+CREATE TABLE IF NOT EXISTS audit_events (id bigserial PRIMARY KEY, tenant_id text NOT NULL, actor_id text, action text NOT NULL, resource text NOT NULL, trace_id text, outcome text NOT NULL, metadata jsonb NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS tasks (id text PRIMARY KEY, tenant_id text NOT NULL, type text NOT NULL, payload text NOT NULL, status text NOT NULL, attempts int NOT NULL DEFAULT 0, max_attempts int NOT NULL DEFAULT 3, priority int NOT NULL DEFAULT 0, worker_id text, lease_until timestamptz, run_at timestamptz NOT NULL DEFAULT now(), last_error text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS tasks_claim_idx ON tasks(status, priority DESC, run_at, lease_until);
+CREATE UNIQUE INDEX IF NOT EXISTS tasks_tenant_idempotency_idx ON tasks(tenant_id, type, id);
+CREATE TABLE IF NOT EXISTS outbox_events (id text PRIMARY KEY, aggregate_id text NOT NULL, topic text NOT NULL, payload text NOT NULL, status text NOT NULL, attempts int NOT NULL DEFAULT 0, available_at timestamptz NOT NULL DEFAULT now(), worker_id text, created_at timestamptz NOT NULL DEFAULT now(), published_at timestamptz);
+CREATE INDEX IF NOT EXISTS outbox_claim_idx ON outbox_events(status, available_at, created_at);
